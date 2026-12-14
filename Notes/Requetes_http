@@ -195,4 +195,76 @@ HttpOnly → empêche le JavaScript de lire le cookie. Absent = une XSS peut vol
 
 SameSite → empêche l'envoi du cookie quand la requête part d'un autre site. Absent = porte ouverte au CSRF.
 
+==================================
 
+
+
+le CORS (Cross-Origin Resource Sharing)
+dit au server dit au navigateur  ==> le js de tel autre site peut lire mes reponses 
+
+par defaus on peut pas lire
+
+
+CORS c est l autorisation 
+
+
+use quand : 
+
+- Front et API séparés : monsite.com appelle api.monsite.com.
+-  En dev : ton front sur localhost:3000 appelle ton back sur localhost:8000.
+
+- API publique : ton site affiche la météo en appelant directement l'API d'un service externe.
+- Polices : ton site charge une police depuis Google Fonts. C'est le * que tu as vu dans tes notes.
+
+
+==================================
+
+AUTRES
+
+
+
+FAIRE ATTENTION AU GET EN HAUT
+car des fois ca peut get vers d autres pages meme sur le meme site (exempole font)
+
+
+
+| En-tête                                      | Intérêt audit                | Ce qu'il dit
+| `Connection: keep-alive`                     | ❌ bruit                     | « garde la connexion ouverte pour les prochaines requêtes » (performance)
+| `DNT: 1`                                     | ❌ bruit                     | _Do Not Track_ : « je ne veux pas être pisté ». Simple souhait, la plupart des sites l'ignorent
+| `Host: localhost:4942`                       | ⚠️ utile à comprendre        | À quel site / port tu parles. L'adresse réelle derrière ta requête
+| `Priority: u=0, i`                           | ❌ bruit                     | Ordre de chargement voulu (`u=0` = urgent). Performance
+| `Referer: …/newsletter`                      | ⚠️ à connaître               | D'où tu viens : la page précédente était `/newsletter`
+| `Sec-Fetch-Dest: document`                   | ❌ bruit (info)              | Ce que tu charges est une page entière (pas une image, pas un script)
+| `Sec-Fetch-Mode: navigate`                   | ❌ bruit                     | Tu navigues (clic ou URL tapée), ce n'est pas un appel de fond
+| `Sec-Fetch-Site: same-origin`                | ❌ bruit                     | La requête part du même site que la destination
+| `Sec-Fetch-User: ?1`                         | ❌ bruit                     | Un humain a déclenché l'action (un vrai clic)
+| `Sec-GPC: 1`                                 | ❌ bruit                     | _Global Privacy Control_ : signal « ne vends pas mes données ». Cousin de DNT
+| `Upgrade-Insecure-Requests: 1`               | ❌ bruit                     | « si tu as une version HTTPS de cette page, donne-la-moi »
+| `access-control-allow-origin: *`             | ❌ bruit                     | CORS : n'importe quel site a le droit de lire cette ressource (normal pour une police publique)
+| `alt-svc: h3=":443"…`                        | ❌ bruit                     | Annonce que le serveur sait aussi parler HTTP/3 (QUIC). Performance
+| `cache-control: private, max-age=86400`      | ❌ bruit                     | Garde la ressource en cache 24 h, côté navigateur seulement. Performance
+| `content-encoding: gzip`                     | ❌ bruit                     | Le contenu est compressé en gzip pour voyager plus léger
+| `content-type: text/css`                     | ❌ bruit (info)              | C'est une feuille de style CSS
+| `cross-origin-opener-policy: …`              | ❌ bruit                     | COOP : isole la page des autres fenêtres/onglets. Sécurité navigateur
+| `cross-origin-resource-policy: cross-origin` | ❌ bruit                     | CORP : qui a le droit d'inclure cette ressource. Ici : tout le monde
+| `date` / `expires`                           | ❌ bruit                     | L'heure du serveur et la date de péremption du cache
+| `link: <…gstatic.com>; rel=preconnect`       | ❌ bruit                     | Conseille au navigateur d'ouvrir d'avance une connexion vers gstatic. Performance
+| `server: ESF`                                | ⚠️ recon (mais c'est Google) | Le serveur de Google (Edge Serving Frontend)
+| `strict-transport-security: max-age=…`       | ✅ présent                   | HSTS : force le HTTPS pendant 1 an. Protection PRÉSENTE = bon
+| `timing-allow-origin: *`                     | ❌ bruit                     | Autorise d'autres sites à mesurer les temps de chargement. Performance
+| `vary: Sec-Fetch-…`                          | ❌ bruit                     | Dit quels en-têtes changent la réponse (pour le cache)
+| `x-content-type-options: nosniff`            | ✅ présent                   | Interdit au navigateur de deviner le type du fichier. Protection PRÉSENTE = bon
+| `X-Firefox-Spdy: h2`                         | ❌ bruit                     | Firefox note que la connexion est en HTTP/2
+| `x-frame-options: SAMEORIGIN`                | ✅ présent                   | Interdit l'affichage en iframe hors du même site. Protection PRÉSENTE = bon
+| `x-xss-protection: 0`                        | ❌ bruit (info)              | Vieux filtre anti-XSS du navigateur, ici désactivé (0). Obsolète, c'est normal
+| `Accept: text/css,*/*;q=0.1`                 | ❌ bruit                     | Dit quels formats le navigateur préfère recevoir
+| `Accept-Encoding: gzip, deflate, br, zstd`   | ❌ bruit                     | Dit quelles compressions le navigateur sait décompresser
+| `Accept-Language: fr,fr-FR…`                 | ❌ bruit                     | Tes langues préférées (petite fuite de préférence)
+| `User-Agent: …Firefox/160.0`                 | ⚠️ fuite / recon             | Ton navigateur + ton OS + leurs versions (Ubuntu, Linux, Firefox 160)
+| `server: uvicorn/0.24.0 Linux`               | 🚨 recon                     | Serveur web Python + sa version exacte + l'OS. Chercher les CVE de cette version
+| `x-powered-by: Python/3.11 FastAPI/0.104`    | 🚨 recon                     | Langage + framework + versions. FastAPI a souvent une doc auto : tester /docs et /openapi.json
+| `x-pocketbase: http://localhost:8090`        | 🚨 recon                     | Adresse du backend PocketBase (base + API). Panneau admin par défaut sur /_/
+| `x-42-internal: campus=paris`                | ⚠️ fuite                     | En-tête maison, info interne qui ne devrait pas sortir
+| `content-length: 17535`                      | ❌ bruit                     | Taille de la réponse en octets
+| `etag: 6c20296c…`                            | ❌ bruit                     | Empreinte du fichier, pour savoir si le cache est encore bon
+| `last-modified: Sat, 06 Jun 2026…`           | ❌ bruit                     | Date de dernière modification du fichier (cache)
