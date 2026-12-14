@@ -1,0 +1,198 @@
+
+
+
+f12 dans navigateur =>  reseau
+
+chaque page te montre les requetes qu elle fait pour avoir son 
+affichage. 
+
+
+les types : 
+
+- html/document =   la page requete principal
+- css/stylsheet = main.css avec les styles 
+- js/script =  le code, adress api, algo
+- json/xhr =  appel api avec la reponse ====> le plus utile
+- img/png
+- font 
+
+
+
+
+
+
+==================================
+
+
+
+EN TETES  (importants seulement)
+
+Catégorie 1 — Ceux qui révèlent la techno (reconnaissance)
+
+- server => si nginx, uvicorn etc 
+- x-powered-by =>  le language/framework : php nextjs 
+- x-aspnet-version =>  version du .NET / ASP.NET 
+
+==> un moteur :  lui qui verifie apres la redirection du server web : check le mdp, cherche dans la db, ecrit le html neuf etc 
+
+
+
+
+au debut 93, y avait les CGI  Common Gateway Interface
+
+avant ca on pouvait que passer d une page a lautre avec les hyperlien bleu mais PAS INTERAGIR AVEC LE SERVER
+
+
+=> remplir formulaire, ecrire, se connecter. 
+=> cgi permet d envoyer que le server note et reponde et change 
+
+
+avant les server etait statique 1.0.
+
+CGI = 1.0 mais dynamique. 
+
+
+
+
+CGI => moteur integre , PHP, classique ASP (windows) : moteur est inclus dans le server web, plus rapide =>
+framework structure (asp net microsoft) ultra rapide.
+ruby, django
+
+
+
+===> mtn : SP.NET Core, Node.js, Python (FastAPI), Go :
+
+
+en gros cest node en action un peu
+et l event loop c est nous qui orginisaon le moteur
+
+
+
+- X-Pocketbase =>  backend tout en un (api rest, sqlite, system connexion token etc, pannel admin, stockage fichiers)
+
+- X-Generator =>   logiciel qui fabrique la page , cms etc (des cve lies )
+
+- X-Runtime => execution du code 
+
+- X-Drupal-Cache, X-Varnish, Via => middleware entre server et nous, garde page en memoirm proxy relais
+
+
+==================================
+
+Groupe 2 — Les en-têtes qui portent l'identité
+
+
+
+- Set-Cookie
+
+le server donne le cookie 
+
+
+
+
+- Cookie
+
+le navigateur renvoit ce cookie a chaque requete pour dire que c est bien nous 
+
+
+
+
+
+- Authorization 
+
+
+forme : Bearer <jeton>
+
+
+jeton JWT
+
+
+
+
+- WWW-Authenticate
+
+
+c est la reponse 401 non auth
+
+
+revele la methode d auth 
+
+
+
+
+
+==================================
+
+
+Groupe 3 — Les en-têtes de sécurité (c'est leur ABSENCE qui parle)
+
+
+
+- Content-Security-Policy (csp)
+
+<< n'exécute que les scripts venant de tel endroit ».
+
+=> sans ca = injextion xss 
+
+
+
+
+
+-  X-Frame-Options
+
+Ce qu'il fait : interdit d'afficher le site dans un cadre (iframe) sur une autre page.
+
+Son absence ouvre : le clickjacking — piéger l'utilisateur avec un calque invisible par-dessus.
+
+
+
+
+- Strict-Transport-Security
+
+
+
+Ce qu'il fait : force le navigateur à rester en HTTPS (chiffré).
+
+Son absence ouvre : l'interception du trafic en clair.
+
+
+
+
+
+- X-Content-Type-Options: nosniff
+
+
+La chose : par défaut, le navigateur essaie parfois de deviner le type d'un fichier au lieu de croire ce que le serveur annonce.
+
+Ce qu'il fait : lui interdit de deviner.
+
+Son absence ouvre : un fichier interprété autrement que prévu (ex. une « image » traitée comme du script).
+
+
+
+- Referrer-Policy
+
+
+
+La chose — le Referer : quand tu cliques d'une page A vers une page B, le navigateur dit à B d'où tu viens (l'URL de A).
+
+Ce qu'il fait : limite ce qui est transmis.
+
+Son absence ouvre : la fuite d'URL (parfois avec un jeton dedans) vers des sites tiers.
+
+
+
+
+
+
+-  HttpOnly et SameSite
+
+
+
+
+HttpOnly → empêche le JavaScript de lire le cookie. Absent = une XSS peut voler le cookie.
+
+
+SameSite → empêche l'envoi du cookie quand la requête part d'un autre site. Absent = porte ouverte au CSRF.
+
+
