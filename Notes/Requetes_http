@@ -239,6 +239,7 @@ car des fois ca peut get vers d autres pages meme sur le meme site (exempole fon
 | `Sec-Fetch-Site: same-origin`                | ❌ bruit                     | La requête part du même site que la destination
 | `Sec-Fetch-User: ?1`                         | ❌ bruit                     | Un humain a déclenché l'action (un vrai clic)
 | `Sec-GPC: 1`                                 | ❌ bruit                     | _Global Privacy Control_ : signal « ne vends pas mes données ». Cousin de DNT
+| Politique de référent (`strict-origin-…`)    | ❌ bruit                     | Referrer-Policy par défaut : URL complète vers le même site, seulement l'origine vers un autre, rien de HTTPS vers HTTP
 | `Upgrade-Insecure-Requests: 1`               | ❌ bruit                     | « si tu as une version HTTPS de cette page, donne-la-moi »
 | `access-control-allow-origin: *`             | ❌ bruit                     | CORS : n'importe quel site a le droit de lire cette ressource (normal pour une police publique)
 | `alt-svc: h3=":443"…`                        | ❌ bruit                     | Annonce que le serveur sait aussi parler HTTP/3 (QUIC). Performance
